@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family:
+      'Pretendard Variable',
+      'Pretendard',
+      'Malgun Gothic',
+      'Apple SD Gothic Neo',
+      -apple-system,
+      BlinkMacSystemFont,
+      system-ui,
+      sans-serif;
+  }
+}
+
+/* Breadboard / Graph-paper grid for the right SVG circuit panel */
+.circuit-grid-bg {
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(100, 116, 139, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.22) 1px, transparent 1px);
+  background-size:
+    20px 20px,
+    20px 20px,
+    100px 100px,
+    100px 100px;
+}
+
+/* Pure CSS & SVG stroke-dashoffset animations (Zero heavy animation libs) */
+@keyframes dashFlowForward {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dashFlowReverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes fanSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseRing {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.wire-flow-forward {
+  stroke-dasharray: 8 16;
+  animation: dashFlowForward var(--flow-duration, 0.8s) linear infinite;
+}
+
+.wire-flow-reverse {
+  stroke-dasharray: 8 16;
+  animation: dashFlowReverse var(--flow-duration, 0.9s) linear infinite;
+}
+
+.fan-blades-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fanSpin var(--spin-duration, 1s) linear infinite;
+}
+
+.sensor-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseRing 1.4s ease-in-out infinite;
+}
+
+/* Custom Kiosk-friendly Range Slider */
+input[type='range'].kiosk-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].kiosk-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #2563eb;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type='range'].kiosk-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+}
+
+input[type='range'].kiosk-slider.slider-amber::-webkit-slider-thumb {
+  border-color: #ea580c;
+}
+
+/* Custom slim scrollbar for mini terminal & firmware console */
+.terminal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.terminal-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.3);
+}
+
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.5);
+  border-radius: 9999px;
+}
