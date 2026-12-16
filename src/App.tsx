@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { HeaderBanner } from './components/HeaderBanner';
 import { SmartHomeController } from './components/SmartHomeController';
 import { ArduinoCircuitView } from './components/ArduinoCircuitView';
@@ -8,16 +8,8 @@ import {
   type FanSpeed,
   type FirmwareLog,
   type LedColorId,
-  type SerialConnectionStatus,
   type SerialPacket,
 } from './types/iot';
-import {
-  connectArduinoSerial,
-  disconnectArduinoSerial,
-  isWebSerialSupported,
-  writeSerialLine,
-  type SerialConnectionHandle,
-} from './utils/webSerial';
 
 function getTimeString(): string {
   const now = new Date();
@@ -27,7 +19,7 @@ function getTimeString(): string {
 function createInitialPackets(): SerialPacket[] {
   const t = getTimeString();
   return [
-    { id: 2, time: t, direction: 'RX', pin: 'SYSTEM', packet: 'ARDUINO_UNO_READY:9600' },
+    { id: 2, time: t, direction: 'RX', pin: 'SYSTEM', packet: 'VIRTUAL_UNO_READY:9600' },
     { id: 1, time: t, direction: 'TX', pin: 'SYSTEM', packet: 'INIT_PINS:D11,D9,A0' },
   ];
 }
@@ -39,7 +31,7 @@ function createInitialLogs(): FirmwareLog[] {
       id: 2,
       time: t,
       pin: 'SETUP',
-      code: 'Serial.begin(9600); // UART 통신 초기화 완료',
+      code: 'Serial.begin(9600); // 가상 시뮬레이터 UART 통신 초기화',
       level: 'info',
     },
     {
@@ -63,13 +55,9 @@ export function App() {
   const [serialPackets, setSerialPackets] = useState<SerialPacket[]>(createInitialPackets);
   const [firmwareLogs, setFirmwareLogs] = useState<FirmwareLog[]>(createInitialLogs);
 
-  const [connectionStatus, setConnectionStatus] =
-    useState<SerialConnectionStatus>('simulator');
-  const [serialError, setSerialError] = useState<string | null>(null);
   const [txBlink, setTxBlink] = useState(false);
   const [rxBlink, setRxBlink] = useState(false);
 
-  const serialHandleRef = useRef<SerialConnectionHandle | null>(null);
   const logIdRef = useRef(10);
   const prevAutoTriggeredRef = useRef(false);
 
@@ -104,15 +92,7 @@ export function App() {
     []
   );
 
-  const sendToHardware = useCallback((command: string) => {
-    if (!serialHandleRef.current) return;
-    writeSerialLine(serialHandleRef.current, command).catch(() => {
-      setConnectionStatus('error');
-      setSerialError('시리얼 전송 오류: USB 연결을 확인하세요.');
-    });
-  }, []);
-
-  // Auto-cooling MCU feedback helper (called directly from event handlers)
+  // Auto-cooling virtual MCU feedback helper
   const evaluateAutoCooling = useCallback(
     (nextAutoCooling: boolean, nextTemp: number) => {
       const triggered = nextAutoCooling && nextTemp >= 28;
@@ -132,8 +112,6 @@ export function App() {
           `analogRead(A0) -> ${nextTemp.toFixed(1)}°C (Auto Cooling ON: Fan=HIGH, RedLED=ON)`,
           'alert'
         );
-        sendToHardware('FAN:3');
-        sendToHardware('LED:255');
       } else if (!triggered && wasTriggered) {
         prevAutoTriggeredRef.current = false;
         if (nextAutoCooling && nextTemp < 28) {
@@ -146,15 +124,12 @@ export function App() {
             `analogRead(A0) -> ${nextTemp.toFixed(1)}°C (28°C 미만 복귀 -> 자동 냉방 대기)`,
             'info'
           );
-          sendToHardware('FAN:0');
-          sendToHardware('LED:0');
         }
       }
     },
-    [pushPacket, pushFirmwareLog, sendToHardware]
+    [pushPacket, pushFirmwareLog]
   );
 
-  // Handlers
   const handleToggleLed = () => {
     const nextOn = !ledOn;
     setLedOn(nextOn);
@@ -167,7 +142,6 @@ export function App() {
       'PIN 11',
       `analogWrite(11, ${pwm}); // LED ${nextOn ? `${colorLabel} ${ledBrightness}%` : 'OFF'}`
     );
-    sendToHardware(`LED:${pwm}`);
   };
 
   const handleChangeLedColor = (color: LedColorId) => {
@@ -196,7 +170,6 @@ export function App() {
       'PIN 11',
       `analogWrite(11, ${pwm}); // LED Brightness ${brightness}%`
     );
-    sendToHardware(`LED:${pwm}`);
   };
 
   const handleChangeFanSpeed = (speed: FanSpeed) => {
@@ -208,7 +181,6 @@ export function App() {
       'PIN 9',
       `analogWrite(9, ${info.pwm}); // Cooling Fan ${info.label}`
     );
-    sendToHardware(`FAN:${speed}`);
   };
 
   const handleChangeTemperature = (temp: number) => {
@@ -236,43 +208,6 @@ export function App() {
     evaluateAutoCooling(next, temperature);
   };
 
-  const handleConnectToggle = async () => {
-    if (connectionStatus === 'connected') {
-      await disconnectArduinoSerial(serialHandleRef.current);
-      serialHandleRef.current = null;
-      setConnectionStatus('simulator');
-      setSerialError(null);
-      pushFirmwareLog('USB', '시리얼 포트 연결 해제 -> 가상 시뮬레이터 모드 전환');
-      return;
-    }
-
-    if (!isWebSerialSupported()) {
-      setSerialError('Chrome/Edge 브라우저에서만 Web Serial을 지원합니다.');
-      pushFirmwareLog(
-        'USB',
-        'Web Serial API 미지원 브라우저 -> 가상 시뮬레이터 모드로 동작',
-        'warn'
-      );
-      return;
-    }
-
-    setConnectionStatus('connecting');
-    setSerialError(null);
-    try {
-      const handle = await connectArduinoSerial(9600);
-      serialHandleRef.current = handle;
-      setConnectionStatus('connected');
-      pushPacket('RX', 'USB', 'SERIAL_CONNECTED:9600');
-      pushFirmwareLog('USB', '아두이노 실물 보드 연결 성공! (9600 baud)');
-    } catch (err) {
-      setConnectionStatus('simulator');
-      const msg =
-        err instanceof Error ? err.message : '아두이노 USB 연결이 취소되었습니다.';
-      setSerialError(msg);
-      pushFirmwareLog('USB', `연결 취소/실패: ${msg}`, 'warn');
-    }
-  };
-
   const handleReset = () => {
     prevAutoTriggeredRef.current = false;
     setLedOn(false);
@@ -283,24 +218,11 @@ export function App() {
     setAutoCooling(false);
     setSerialPackets(createInitialPackets());
     setFirmwareLogs(createInitialLogs());
-    sendToHardware('LED:0');
-    sendToHardware('FAN:0');
   };
-
-  useEffect(() => {
-    return () => {
-      disconnectArduinoSerial(serialHandleRef.current);
-    };
-  }, []);
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900">
-      <HeaderBanner
-        connectionStatus={connectionStatus}
-        serialError={serialError}
-        onConnectToggle={handleConnectToggle}
-        onReset={handleReset}
-      />
+      <HeaderBanner onReset={handleReset} />
 
       <main className="flex-1 min-h-0 flex gap-4 p-4">
         <SmartHomeController

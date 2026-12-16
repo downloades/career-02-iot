@@ -1,23 +1,11 @@
 import React from 'react';
-import { Cpu, Plug, RotateCcw, Unplug, Sparkles } from 'lucide-react';
-import type { SerialConnectionStatus } from '../types/iot';
+import { Cpu, RotateCcw, Sparkles } from 'lucide-react';
 
 interface HeaderBannerProps {
-  connectionStatus: SerialConnectionStatus;
-  serialError: string | null;
-  onConnectToggle: () => void;
   onReset: () => void;
 }
 
-export const HeaderBanner: React.FC<HeaderBannerProps> = ({
-  connectionStatus,
-  serialError,
-  onConnectToggle,
-  onReset,
-}) => {
-  const isConnected = connectionStatus === 'connected';
-  const isConnecting = connectionStatus === 'connecting';
-
+export const HeaderBanner: React.FC<HeaderBannerProps> = ({ onReset }) => {
   return (
     <header className="shrink-0">
       {/* Top Header */}
@@ -36,51 +24,11 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Simulator / Connected Status Badge */}
-          {isConnected ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              실물 아두이노 연결됨 (9600 baud)
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
-              가상 시뮬레이터 모드
-            </span>
-          )}
-
-          {serialError && (
-            <span
-              title={serialError}
-              className="hidden xl:inline-flex items-center px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium max-w-64 truncate"
-            >
-              {serialError}
-            </span>
-          )}
-
-          {/* Secondary Button: Arduino USB Connect */}
-          <button
-            type="button"
-            onClick={onConnectToggle}
-            disabled={isConnecting}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-              isConnected
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700'
-                : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300 shadow-2xs'
-            } disabled:opacity-60`}
-          >
-            {isConnected ? (
-              <>
-                <Unplug className="w-3.5 h-3.5" />
-                USB 연결 해제
-              </>
-            ) : (
-              <>
-                <Plug className="w-3.5 h-3.5 text-blue-600" />
-                {isConnecting ? '연결 중...' : '🔌 아두이노 USB 연결'}
-              </>
-            )}
-          </button>
+          {/* Virtual Simulator Mode Badge */}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            가상 시뮬레이터 모드 (실시간 MCU 에뮬레이션)
+          </span>
 
           {/* Primary Button: Reset */}
           <button
