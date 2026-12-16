@@ -65,5 +65,3 @@ export interface FirmwareLog {
   code: string;
   level: 'info' | 'warn' | 'alert';
 }
-
-export type SerialConnectionStatus = 'simulator' | 'connecting' | 'connected' | 'error';
