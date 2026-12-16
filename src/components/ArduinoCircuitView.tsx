@@ -21,6 +21,49 @@ interface ArduinoCircuitViewProps {
   firmwareLogs: FirmwareLog[];
 }
 
+const TOP_LEFT_PINS = [
+  { label: 'SCL', x: 92 },
+  { label: 'SDA', x: 109 },
+  { label: 'AREF', x: 126 },
+  { label: 'GND', x: 143, active: 'gnd-top' },
+  { label: '13', x: 160 },
+  { label: '12', x: 177 },
+  { label: '~11', x: 194, active: 'd11' },
+  { label: '~10', x: 211 },
+  { label: '~9', x: 228, active: 'd9' },
+  { label: '8', x: 245 },
+];
+
+const TOP_RIGHT_PINS = [
+  { label: '7', x: 270 },
+  { label: '~6', x: 287 },
+  { label: '~5', x: 304 },
+  { label: '4', x: 321 },
+  { label: '~3', x: 338 },
+  { label: '2', x: 355 },
+  { label: 'TX1', x: 372 },
+  { label: 'RX0', x: 389 },
+];
+
+const POWER_PINS = [
+  { label: 'IOREF', x: 136 },
+  { label: 'RST', x: 153 },
+  { label: '3.3V', x: 170 },
+  { label: '5V', x: 187, active: '5v' },
+  { label: 'GND', x: 204, active: 'gnd-bot' },
+  { label: 'GND', x: 221 },
+  { label: 'Vin', x: 238 },
+];
+
+const ANALOG_PINS = [
+  { label: 'A0', x: 288, active: 'a0' },
+  { label: 'A1', x: 305 },
+  { label: 'A2', x: 322 },
+  { label: 'A3', x: 339 },
+  { label: 'A4', x: 356 },
+  { label: 'A5', x: 373 },
+];
+
 export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
   ledOn,
   ledColor,
@@ -80,7 +123,7 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
         {/* Top-left floating badge */}
         <div className="absolute top-2.5 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/90 backdrop-blur-xs border border-slate-200 text-[11px] font-bold text-slate-700 shadow-2xs">
           <Cpu className="w-3.5 h-3.5 text-sky-600" />
-          Arduino Uno R3 (ATmega328P) — 실시간 핀 신호 추적
+          Arduino Uno R3 실물 핀 배치 (상단: DIGITAL / 하단: POWER &amp; ANALOG)
         </div>
 
         {/* Auto cooling status pill */}
@@ -100,7 +143,7 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
         )}
 
         <svg
-          viewBox="0 0 860 470"
+          viewBox="0 0 880 470"
           className="w-full h-full max-h-full select-none"
           preserveAspectRatio="xMidYMid meet"
           aria-label="아두이노 우노 실시간 핀 배선도"
@@ -144,105 +187,114 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             </filter>
           </defs>
 
-          {/* ==================== JUMPER WIRES (UNDERLAY) ==================== */}
-          {/* 1. D11 (~PWM) -> LED (+) */}
+          {/* ==================== JUMPER WIRES (TOP HEADER -> LED & FAN) ==================== */}
+          {/* Top GND (x=143, y=94) -> LED (-) (x=568, y=108) & Fan (-) (x=568, y=245) */}
           <path
-            id="wire-d11"
-            d="M 322 112 C 415 112, 455 78, 558 78"
+            d="M 143 94 C 143 18, 465 20, 505 108 L 568 108"
+            fill="none"
+            stroke="#334155"
+            strokeWidth="3.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.78"
+          />
+          <path
+            d="M 505 108 L 505 245 L 568 245"
+            fill="none"
+            stroke="#334155"
+            strokeWidth="3.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.78"
+          />
+          <circle cx="505" cy="108" r="4" fill="#334155" />
+
+          {/* D11 (~PWM) (x=194, y=94) -> LED (+) (x=568, y=78) */}
+          <path
+            d="M 194 94 C 194 40, 440 42, 480 78 L 568 78"
             fill="none"
             stroke="#f59e0b"
-            strokeWidth="5"
+            strokeWidth="4.8"
             strokeLinecap="round"
-            opacity={ledActive ? 0.35 : 0.55}
+            strokeLinejoin="round"
+            opacity={ledActive ? 0.35 : 0.65}
           />
           {ledActive && (
             <path
-              d="M 322 112 C 415 112, 455 78, 558 78"
+              d="M 194 94 C 194 40, 440 42, 480 78 L 568 78"
               fill="none"
               stroke={colorOption.glowHex}
-              strokeWidth="5.5"
+              strokeWidth="5.2"
               strokeLinecap="round"
+              strokeLinejoin="round"
               className="wire-flow-forward"
               style={{ '--flow-duration': ledFlowDuration } as React.CSSProperties}
             />
           )}
 
-          {/* 2. D9 (~PWM) -> Fan (+) */}
+          {/* D9 (~PWM) (x=228, y=94) -> Fan (+) (x=568, y=215) */}
           <path
-            id="wire-d9"
-            d="M 322 162 C 425 162, 455 215, 558 215"
+            d="M 228 94 C 228 56, 430 62, 462 215 L 568 215"
             fill="none"
             stroke="#0284c7"
-            strokeWidth="5"
+            strokeWidth="4.8"
             strokeLinecap="round"
-            opacity={fanSpeed > 0 ? 0.35 : 0.55}
+            strokeLinejoin="round"
+            opacity={fanSpeed > 0 ? 0.35 : 0.65}
           />
           {fanSpeed > 0 && (
             <path
-              d="M 322 162 C 425 162, 455 215, 558 215"
+              d="M 228 94 C 228 56, 430 62, 462 215 L 568 215"
               fill="none"
               stroke="#38bdf8"
-              strokeWidth="5.5"
+              strokeWidth="5.2"
               strokeLinecap="round"
+              strokeLinejoin="round"
               className="wire-flow-forward"
               style={{ '--flow-duration': fanFlowDuration } as React.CSSProperties}
             />
           )}
 
-          {/* 3. Digital GND -> LED (-) and Fan (-) */}
+          {/* ==================== JUMPER WIRES (BOTTOM HEADER -> TEMP SENSOR) ==================== */}
+          {/* 5V (x=187, y=370) -> Sensor VCC (x=568, y=348) */}
           <path
-            d="M 322 212 C 405 212, 465 108, 558 108"
-            fill="none"
-            stroke="#334155"
-            strokeWidth="4"
-            strokeLinecap="round"
-            opacity="0.75"
-          />
-          <path
-            d="M 322 212 C 410 212, 465 245, 558 245"
-            fill="none"
-            stroke="#334155"
-            strokeWidth="4"
-            strokeLinecap="round"
-            opacity="0.75"
-          />
-
-          {/* 4. 5V -> Temp Sensor (5V) */}
-          <path
-            d="M 322 308 C 420 308, 465 348, 558 348"
+            d="M 187 370 C 187 446, 455 446, 482 348 L 568 348"
             fill="none"
             stroke="#ef4444"
-            strokeWidth="4.5"
+            strokeWidth="4.2"
             strokeLinecap="round"
-            opacity="0.8"
+            strokeLinejoin="round"
+            opacity="0.82"
           />
 
-          {/* 5. Power GND -> Temp Sensor (GND) */}
+          {/* Bottom GND (x=204, y=370) -> Sensor GND (x=568, y=376) */}
           <path
-            d="M 322 344 C 420 344, 465 376, 558 376"
+            d="M 204 370 C 204 432, 465 432, 496 376 L 568 376"
             fill="none"
             stroke="#334155"
-            strokeWidth="4"
+            strokeWidth="3.8"
             strokeLinecap="round"
-            opacity="0.75"
+            strokeLinejoin="round"
+            opacity="0.78"
           />
 
-          {/* 6. A0 (TEMP) <- Temp Sensor (DATA) [Reverse Flow] */}
+          {/* A0 (TEMP) (x=288, y=370) <- Sensor DATA (x=568, y=404) [Reverse Flow] */}
           <path
-            id="wire-a0"
-            d="M 322 392 C 425 392, 465 404, 558 404"
+            d="M 288 370 C 288 418, 470 420, 510 404 L 568 404"
             fill="none"
             stroke="#10b981"
-            strokeWidth="5"
+            strokeWidth="4.8"
             strokeLinecap="round"
+            strokeLinejoin="round"
             opacity="0.35"
           />
           <path
-            d="M 322 392 C 425 392, 465 404, 558 404"
+            d="M 288 370 C 288 418, 470 420, 510 404 L 568 404"
             fill="none"
             stroke={temperature >= 28 ? '#ef4444' : '#34d399'}
-            strokeWidth="5.5"
+            strokeWidth="5.2"
             strokeLinecap="round"
+            strokeLinejoin="round"
             className="wire-flow-reverse"
             style={
               {
@@ -251,328 +303,388 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             }
           />
 
-          {/* ==================== ARDUINO UNO R3 BOARD ==================== */}
+          {/* ==================== ARDUINO UNO R3 BOARD (REALISTIC TOP-DOWN) ==================== */}
           <g filter="url(#pcbShadow)">
             {/* Main Blue PCB */}
-            <rect
-              x="44"
-              y="46"
-              width="274"
-              height="386"
-              rx="14"
-              fill="#0284c7"
-              stroke="#0369a1"
-              strokeWidth="3"
+            <path
+              d="M 42 100 L 394 100 L 408 114 L 408 350 L 394 364 L 42 364 Z"
+              fill="#0369a1"
+              stroke="#075985"
+              strokeWidth="2.5"
             />
-            {/* Inner PCB Highlight Border */}
-            <rect
-              x="52"
-              y="54"
-              width="258"
-              height="370"
-              rx="10"
+            <path
+              d="M 48 106 L 391 106 L 402 117 L 402 347 L 391 358 L 48 358 Z"
               fill="none"
               stroke="#38bdf8"
               strokeWidth="1"
               opacity="0.35"
             />
 
-            {/* Mounting Holes */}
-            <circle cx="66" cy="68" r="7" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-            <circle cx="66" cy="410" r="7" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-            <circle cx="296" cy="68" r="7" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-            <circle cx="296" cy="410" r="7" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
+            {/* Mounting Holes (matching real Uno R3 positions) */}
+            <circle cx="72" cy="116" r="5.5" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+            <circle cx="386" cy="166" r="5.5" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+            <circle cx="386" cy="306" r="5.5" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+            <circle cx="114" cy="348" r="5.5" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
 
-            {/* USB-B Port (Top Left) */}
+            {/* USB-B Port (Top-Left) */}
             <rect
               x="16"
-              y="88"
-              width="52"
-              height="68"
-              rx="4"
+              y="134"
+              width="58"
+              height="66"
+              rx="3"
               fill="#cbd5e1"
               stroke="#64748b"
               strokeWidth="2"
             />
-            <rect x="22" y="96" width="38" height="52" rx="2" fill="#94a3b8" />
-            <text
-              x="41"
-              y="126"
-              textAnchor="middle"
-              fontSize="10"
-              fontWeight="bold"
-              fill="#1e293b"
-            >
+            <rect x="22" y="142" width="44" height="50" rx="2" fill="#94a3b8" />
+            <text x="44" y="171" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1e293b">
               USB
             </text>
 
-            {/* DC Barrel Jack (Bottom Left) */}
+            {/* DC Barrel Jack (Bottom-Left) */}
             <rect
               x="18"
-              y="328"
-              width="52"
+              y="286"
+              width="58"
               height="52"
-              rx="4"
+              rx="3"
               fill="#1e293b"
               stroke="#0f172a"
               strokeWidth="2"
             />
-            <circle cx="44" cy="354" r="10" fill="#475569" />
+            <circle cx="46" cy="312" r="10" fill="#475569" />
 
-            {/* Reset Button */}
-            <rect
-              x="84"
-              y="72"
-              width="24"
-              height="24"
-              rx="4"
-              fill="#e2e8f0"
-              stroke="#64748b"
-              strokeWidth="1.5"
-            />
-            <circle cx="96" cy="84" r="6" fill="#ef4444" />
-            <text x="96" y="109" textAnchor="middle" fontSize="8.5" fill="#e0f2fe" fontWeight="bold">
-              RESET
-            </text>
+            {/* Reset Button (Top-Left corner) */}
+            <rect x="52" y="108" width="14" height="14" rx="2" fill="#e2e8f0" stroke="#64748b" />
+            <circle cx="59" cy="115" r="4" fill="#ef4444" />
 
             {/* 16MHz Crystal */}
             <rect
-              x="84"
-              y="168"
-              width="18"
-              height="42"
-              rx="9"
+              x="92"
+              y="182"
+              width="34"
+              height="14"
+              rx="7"
               fill="#e2e8f0"
               stroke="#94a3b8"
               strokeWidth="1.5"
             />
 
-            {/* ATmega328P Microcontroller Chip */}
+            {/* Voltage Regulator & Capacitors */}
+            <circle cx="106" cy="284" r="12" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.5" />
+            <circle cx="136" cy="284" r="12" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.5" />
+
+            {/* ATmega328P Microcontroller Chip (Center-Right) */}
             <rect
-              x="104"
-              y="228"
-              width="72"
-              height="148"
-              rx="4"
+              x="212"
+              y="222"
+              width="48"
+              height="48"
+              rx="3"
               fill="#1e293b"
               stroke="#0f172a"
               strokeWidth="2"
+              transform="rotate(45 236 246)"
             />
-            {/* IC Pins */}
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <React.Fragment key={idx}>
-                <rect x="96" y={240 + idx * 13} width="8" height="5" fill="#cbd5e1" />
-                <rect x="176" y={240 + idx * 13} width="8" height="5" fill="#cbd5e1" />
-              </React.Fragment>
-            ))}
             <text
-              x="140"
-              y="302"
+              x="236"
+              y="249"
               textAnchor="middle"
-              fontSize="11"
+              fontSize="8.5"
               fontFamily="monospace"
               fontWeight="bold"
               fill="#e2e8f0"
-              transform="rotate(-90 140 302)"
             >
-              ATmega328P-PU
+              ATmega
             </text>
 
-            {/* Arduino Branding */}
+            {/* Arduino UNO Silkscreen */}
             <text
-              x="155"
-              y="125"
+              x="294"
+              y="214"
               textAnchor="middle"
-              fontSize="17"
+              fontSize="24"
               fontWeight="900"
               fill="#ffffff"
               letterSpacing="1"
             >
-              ARDUINO
+              UNO
             </text>
             <text
-              x="155"
-              y="144"
+              x="294"
+              y="230"
               textAnchor="middle"
-              fontSize="12"
-              fontWeight="800"
+              fontSize="9.5"
+              fontWeight="700"
               fill="#bae6fd"
-              letterSpacing="2"
+              letterSpacing="1.5"
             >
-              UNO R3
+              ARDUINO R3
             </text>
 
-            {/* Status LEDs on Board: ON, TX, RX */}
-            <g transform="translate(92, 190)">
-              <circle cx="0" cy="0" r="4.5" fill="#22c55e" />
-              <text x="10" y="3.5" fontSize="9" fontWeight="bold" fill="#e0f2fe">
+            {/* Status LEDs: ON, TX, RX */}
+            <g transform="translate(154, 198)">
+              <circle cx="0" cy="0" r="4" fill="#22c55e" />
+              <text x="8" y="3" fontSize="8.5" fontWeight="bold" fill="#e0f2fe">
                 ON
               </text>
-              <circle
-                cx="38"
-                cy="0"
-                r="4.5"
-                fill={txBlink ? '#facc15' : '#475569'}
-              />
-              <text x="48" y="3.5" fontSize="9" fontWeight="bold" fill="#e0f2fe">
+              <circle cx="0" cy="18" r="4" fill={txBlink ? '#facc15' : '#475569'} />
+              <text x="8" y="21" fontSize="8.5" fontWeight="bold" fill="#e0f2fe">
                 TX
               </text>
-              <circle
-                cx="76"
-                cy="0"
-                r="4.5"
-                fill={rxBlink ? '#38bdf8' : '#475569'}
-              />
-              <text x="86" y="3.5" fontSize="9" fontWeight="bold" fill="#e0f2fe">
+              <circle cx="0" cy="36" r="4" fill={rxBlink ? '#38bdf8' : '#475569'} />
+              <text x="8" y="39" fontSize="8.5" fontWeight="bold" fill="#e0f2fe">
                 RX
               </text>
             </g>
 
-            {/* DIGITAL PINS HEADER BOX */}
-            <rect
-              x="212"
-              y="84"
-              width="102"
-              height="152"
-              rx="6"
-              fill="#0f172a"
-              fillOpacity="0.35"
-              stroke="#7dd3fc"
-              strokeWidth="1"
-              strokeOpacity="0.5"
-            />
-            <text
-              x="263"
-              y="98"
-              textAnchor="middle"
-              fontSize="9"
-              fontWeight="bold"
-              fill="#bae6fd"
-            >
+            {/* ICSP 6-pin Header (Right Edge) */}
+            <g transform="translate(370, 218)">
+              {[0, 1].map((col) =>
+                [0, 1, 2].map((row) => (
+                  <rect
+                    key={`${col}-${row}`}
+                    x={col * 10}
+                    y={row * 10}
+                    width="6"
+                    height="6"
+                    rx="1"
+                    fill="#1e293b"
+                    stroke="#cbd5e1"
+                    strokeWidth="0.8"
+                  />
+                ))
+              )}
+            </g>
+
+            {/* ==================== TOP DIGITAL HEADER (BLACK FEMALE SOCKETS) ==================== */}
+            <rect x="83" y="100" width="172" height="18" rx="2" fill="#0f172a" />
+            <rect x="261" y="100" width="137" height="18" rx="2" fill="#0f172a" />
+            <text x="236" y="150" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#bae6fd">
               DIGITAL (PWM ~)
             </text>
 
-            {/* D11 (~PWM) Pin */}
-            <text
-              x="294"
-              y="116"
-              textAnchor="end"
-              fontSize="11.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              fill="#fde047"
-            >
-              D11 (~PWM)
-            </text>
-            <rect x="300" y="103" width="16" height="18" rx="2" fill="#0f172a" />
-            <rect x="310" y="106" width="14" height="12" rx="2" fill="#f59e0b" />
+            {TOP_LEFT_PINS.map((pin) => {
+              const isHighlighted = Boolean(pin.active);
+              return (
+                <g key={pin.label}>
+                  <rect
+                    x={pin.x - 4.5}
+                    y="104"
+                    width="9"
+                    height="10"
+                    rx="1"
+                    fill={
+                      pin.active === 'd11'
+                        ? '#f59e0b'
+                        : pin.active === 'd9'
+                          ? '#38bdf8'
+                          : pin.active === 'gnd-top'
+                            ? '#64748b'
+                            : '#334155'
+                    }
+                  />
+                  {/* Jumper Plug sticking UP for active pins */}
+                  {isHighlighted && (
+                    <rect
+                      x={pin.x - 5}
+                      y="90"
+                      width="10"
+                      height="15"
+                      rx="2"
+                      fill={
+                        pin.active === 'd11'
+                          ? '#f59e0b'
+                          : pin.active === 'd9'
+                            ? '#0284c7'
+                            : '#334155'
+                      }
+                      stroke="#ffffff"
+                      strokeWidth="1"
+                    />
+                  )}
+                  <text
+                    x={pin.x}
+                    y="131"
+                    textAnchor="middle"
+                    fontSize={isHighlighted ? '9.5' : '7.5'}
+                    fontFamily="monospace"
+                    fontWeight={isHighlighted ? '900' : '600'}
+                    fill={
+                      pin.active === 'd11'
+                        ? '#fde047'
+                        : pin.active === 'd9'
+                          ? '#7dd3fc'
+                          : pin.active === 'gnd-top'
+                            ? '#ffffff'
+                            : '#cbd5e1'
+                    }
+                  >
+                    {pin.label}
+                  </text>
+                </g>
+              );
+            })}
 
-            {/* D9 (~PWM) Pin */}
-            <text
-              x="294"
-              y="166"
-              textAnchor="end"
-              fontSize="11.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              fill="#7dd3fc"
-            >
-              D9 (~PWM)
-            </text>
-            <rect x="300" y="153" width="16" height="18" rx="2" fill="#0f172a" />
-            <rect x="310" y="156" width="14" height="12" rx="2" fill="#0284c7" />
+            {TOP_RIGHT_PINS.map((pin) => (
+              <g key={pin.label}>
+                <rect x={pin.x - 4.5} y="104" width="9" height="10" rx="1" fill="#334155" />
+                <text
+                  x={pin.x}
+                  y="131"
+                  textAnchor="middle"
+                  fontSize="7.5"
+                  fontFamily="monospace"
+                  fontWeight="600"
+                  fill="#cbd5e1"
+                >
+                  {pin.label}
+                </text>
+              </g>
+            ))}
 
-            {/* Digital GND Pin */}
-            <text
-              x="294"
-              y="216"
-              textAnchor="end"
-              fontSize="11.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              fill="#e2e8f0"
-            >
+            {/* ==================== BOTTOM POWER & ANALOG HEADERS ==================== */}
+            <rect x="127" y="346" width="121" height="18" rx="2" fill="#0f172a" />
+            <rect x="279" y="346" width="104" height="18" rx="2" fill="#0f172a" />
+            <text x="187" y="320" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#bae6fd">
+              POWER
+            </text>
+            <text x="331" y="320" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#bae6fd">
+              ANALOG IN
+            </text>
+
+            {POWER_PINS.map((pin, idx) => {
+              const isHighlighted = Boolean(pin.active);
+              return (
+                <g key={`${pin.label}-${idx}`}>
+                  <rect
+                    x={pin.x - 4.5}
+                    y="350"
+                    width="9"
+                    height="10"
+                    rx="1"
+                    fill={
+                      pin.active === '5v'
+                        ? '#ef4444'
+                        : pin.active === 'gnd-bot'
+                          ? '#64748b'
+                          : '#334155'
+                    }
+                  />
+                  {/* Jumper Plug sticking DOWN for active pins */}
+                  {isHighlighted && (
+                    <rect
+                      x={pin.x - 5}
+                      y="359"
+                      width="10"
+                      height="15"
+                      rx="2"
+                      fill={pin.active === '5v' ? '#ef4444' : '#334155'}
+                      stroke="#ffffff"
+                      strokeWidth="1"
+                    />
+                  )}
+                  <text
+                    x={pin.x}
+                    y="338"
+                    textAnchor="middle"
+                    fontSize={isHighlighted ? '9' : '7.2'}
+                    fontFamily="monospace"
+                    fontWeight={isHighlighted ? '900' : '600'}
+                    fill={
+                      pin.active === '5v'
+                        ? '#fca5a5'
+                        : pin.active === 'gnd-bot'
+                          ? '#ffffff'
+                          : '#cbd5e1'
+                    }
+                  >
+                    {pin.label}
+                  </text>
+                </g>
+              );
+            })}
+
+            {ANALOG_PINS.map((pin) => {
+              const isHighlighted = Boolean(pin.active);
+              return (
+                <g key={pin.label}>
+                  <rect
+                    x={pin.x - 4.5}
+                    y="350"
+                    width="9"
+                    height="10"
+                    rx="1"
+                    fill={pin.active === 'a0' ? '#10b981' : '#334155'}
+                  />
+                  {isHighlighted && (
+                    <rect
+                      x={pin.x - 5}
+                      y="359"
+                      width="10"
+                      height="15"
+                      rx="2"
+                      fill="#10b981"
+                      stroke="#ffffff"
+                      strokeWidth="1"
+                    />
+                  )}
+                  <text
+                    x={pin.x}
+                    y="338"
+                    textAnchor="middle"
+                    fontSize={isHighlighted ? '9.5' : '7.5'}
+                    fontFamily="monospace"
+                    fontWeight={isHighlighted ? '900' : '600'}
+                    fill={pin.active === 'a0' ? '#6ee7b7' : '#cbd5e1'}
+                  >
+                    {pin.label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+
+          {/* Pin Callout Badges near wires */}
+          <g fontSize="10" fontFamily="monospace" fontWeight="800">
+            <rect x="122" y="64" width="42" height="17" rx="4" fill="#334155" />
+            <text x="143" y="76" textAnchor="middle" fill="#ffffff">
               GND
             </text>
-            <rect x="300" y="203" width="16" height="18" rx="2" fill="#0f172a" />
-            <rect x="310" y="206" width="14" height="12" rx="2" fill="#334155" />
 
-            {/* POWER & ANALOG PINS HEADER BOX */}
-            <rect
-              x="212"
-              y="276"
-              width="102"
-              height="134"
-              rx="6"
-              fill="#0f172a"
-              fillOpacity="0.35"
-              stroke="#7dd3fc"
-              strokeWidth="1"
-              strokeOpacity="0.5"
-            />
-            <text
-              x="263"
-              y="290"
-              textAnchor="middle"
-              fontSize="9"
-              fontWeight="bold"
-              fill="#bae6fd"
-            >
-              POWER &amp; ANALOG
+            <rect x="174" y="64" width="40" height="17" rx="4" fill="#f59e0b" />
+            <text x="194" y="76" textAnchor="middle" fill="#ffffff">
+              D11
             </text>
 
-            {/* 5V Pin */}
-            <text
-              x="294"
-              y="312"
-              textAnchor="end"
-              fontSize="11.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              fill="#fca5a5"
-            >
+            <rect x="210" y="64" width="36" height="17" rx="4" fill="#0284c7" />
+            <text x="228" y="76" textAnchor="middle" fill="#ffffff">
+              D9
+            </text>
+
+            <rect x="169" y="382" width="34" height="17" rx="4" fill="#ef4444" />
+            <text x="186" y="394" textAnchor="middle" fill="#ffffff">
               5V
             </text>
-            <rect x="300" y="299" width="16" height="18" rx="2" fill="#0f172a" />
-            <rect x="310" y="302" width="14" height="12" rx="2" fill="#ef4444" />
 
-            {/* Power GND Pin */}
-            <text
-              x="294"
-              y="348"
-              textAnchor="end"
-              fontSize="11.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              fill="#e2e8f0"
-            >
+            <rect x="206" y="382" width="38" height="17" rx="4" fill="#334155" />
+            <text x="225" y="394" textAnchor="middle" fill="#ffffff">
               GND
             </text>
-            <rect x="300" y="335" width="16" height="18" rx="2" fill="#0f172a" />
-            <rect x="310" y="338" width="14" height="12" rx="2" fill="#334155" />
 
-            {/* A0 (TEMP) Pin */}
-            <text
-              x="294"
-              y="396"
-              textAnchor="end"
-              fontSize="11.5"
-              fontFamily="monospace"
-              fontWeight="bold"
-              fill="#6ee7b7"
-            >
-              A0 (TEMP)
+            <rect x="270" y="382" width="36" height="17" rx="4" fill="#10b981" />
+            <text x="288" y="394" textAnchor="middle" fill="#ffffff">
+              A0
             </text>
-            <rect x="300" y="383" width="16" height="18" rx="2" fill="#0f172a" />
-            <rect x="310" y="386" width="14" height="12" rx="2" fill="#10b981" />
           </g>
 
           {/* ==================== COMPONENT 1: RGB SMART LED MODULE ==================== */}
           <g filter="url(#moduleShadow)">
             <rect
-              x="560"
+              x="570"
               y="28"
-              width="270"
+              width="280"
               height="116"
               rx="12"
               fill="#ffffff"
@@ -580,23 +692,23 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
               strokeWidth="2"
             />
             {/* Pin Headers on Left Edge */}
-            <rect x="550" y="71" width="14" height="14" rx="2" fill="#f59e0b" />
-            <text x="572" y="82" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#b45309">
+            <rect x="560" y="71" width="14" height="14" rx="2" fill="#f59e0b" />
+            <text x="582" y="82" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#b45309">
               + (D11)
             </text>
-            <rect x="550" y="101" width="14" height="14" rx="2" fill="#334155" />
-            <text x="572" y="112" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#475569">
+            <rect x="560" y="101" width="14" height="14" rx="2" fill="#334155" />
+            <text x="582" y="112" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#475569">
               - (GND)
             </text>
 
             {/* Title & Live Value */}
-            <text x="635" y="52" fontSize="13" fontWeight="800" fill="#1e293b">
+            <text x="645" y="52" fontSize="13" fontWeight="800" fill="#1e293b">
               RGB 스마트 LED 모듈
             </text>
-            <text x="635" y="72" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#475569">
+            <text x="645" y="72" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#475569">
               상태: {ledActive ? `ON (${colorOption.label})` : 'OFF'}
             </text>
-            <text x="635" y="90" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#2563eb">
+            <text x="645" y="90" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#2563eb">
               PWM: {ledPwm} / 255
             </text>
 
@@ -609,27 +721,24 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
                 transition: 'filter 0.25s ease',
               }}
             >
-              {/* LED Base */}
-              <rect x="765" y="96" width="38" height="12" rx="3" fill="#94a3b8" />
-              {/* LED Dome */}
+              <rect x="780" y="96" width="38" height="12" rx="3" fill="#94a3b8" />
               <path
-                d="M 768 96 L 768 68 A 16 16 0 0 1 800 68 L 800 96 Z"
+                d="M 783 96 L 783 68 A 16 16 0 0 1 815 68 L 815 96 Z"
                 fill="url(#ledGlowGrad)"
                 stroke={ledActive ? colorOption.glowHex : '#cbd5e1'}
                 strokeWidth="2"
                 opacity={ledOpacity}
               />
-              {/* Specular Highlight */}
-              <ellipse cx="778" cy="66" rx="4" ry="7" fill="#ffffff" opacity="0.65" />
+              <ellipse cx="793" cy="66" rx="4" ry="7" fill="#ffffff" opacity="0.65" />
             </g>
           </g>
 
           {/* ==================== COMPONENT 2: DC COOLING FAN MOTOR ==================== */}
           <g filter="url(#moduleShadow)">
             <rect
-              x="560"
+              x="570"
               y="166"
-              width="270"
+              width="280"
               height="122"
               rx="12"
               fill="#ffffff"
@@ -637,28 +746,28 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
               strokeWidth="2"
             />
             {/* Pin Headers on Left Edge */}
-            <rect x="550" y="208" width="14" height="14" rx="2" fill="#0284c7" />
-            <text x="572" y="219" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#0369a1">
+            <rect x="560" y="208" width="14" height="14" rx="2" fill="#0284c7" />
+            <text x="582" y="219" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#0369a1">
               + (D9)
             </text>
-            <rect x="550" y="238" width="14" height="14" rx="2" fill="#334155" />
-            <text x="572" y="249" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#475569">
+            <rect x="560" y="238" width="14" height="14" rx="2" fill="#334155" />
+            <text x="582" y="249" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#475569">
               - (GND)
             </text>
 
             {/* Title & Live Value */}
-            <text x="635" y="192" fontSize="13" fontWeight="800" fill="#1e293b">
+            <text x="645" y="192" fontSize="13" fontWeight="800" fill="#1e293b">
               DC 쿨링 팬 모터
             </text>
-            <text x="635" y="212" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#475569">
+            <text x="645" y="212" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#475569">
               속도: {FAN_SPEED_LEVELS[fanSpeed].label}
             </text>
-            <text x="635" y="230" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#0284c7">
+            <text x="645" y="230" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#0284c7">
               PWM: {fanPwm} / 255
             </text>
 
             {/* Fan Shroud & Spinning Blades */}
-            <g transform="translate(784, 227)">
+            <g transform="translate(799, 227)">
               <circle
                 cx="0"
                 cy="0"
@@ -669,7 +778,6 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
               />
               <circle cx="0" cy="0" r="34" fill="#e2e8f0" />
 
-              {/* Rotating Propeller Blades */}
               <g
                 className={fanSpeed > 0 ? 'fan-blades-spin' : ''}
                 style={
@@ -694,9 +802,9 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
           {/* ==================== COMPONENT 3: TEMP SENSOR MODULE ==================== */}
           <g filter="url(#moduleShadow)">
             <rect
-              x="560"
+              x="570"
               y="310"
-              width="270"
+              width="280"
               height="122"
               rx="12"
               fill="#ffffff"
@@ -704,25 +812,25 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
               strokeWidth="2"
             />
             {/* Pin Headers on Left Edge */}
-            <rect x="550" y="341" width="14" height="14" rx="2" fill="#ef4444" />
-            <text x="572" y="352" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#dc2626">
+            <rect x="560" y="341" width="14" height="14" rx="2" fill="#ef4444" />
+            <text x="582" y="352" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#dc2626">
               VCC (5V)
             </text>
-            <rect x="550" y="369" width="14" height="14" rx="2" fill="#334155" />
-            <text x="572" y="380" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#475569">
+            <rect x="560" y="369" width="14" height="14" rx="2" fill="#334155" />
+            <text x="582" y="380" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#475569">
               GND
             </text>
-            <rect x="550" y="397" width="14" height="14" rx="2" fill="#10b981" />
-            <text x="572" y="408" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#059669">
+            <rect x="560" y="397" width="14" height="14" rx="2" fill="#10b981" />
+            <text x="582" y="408" fontSize="11" fontFamily="monospace" fontWeight="bold" fill="#059669">
               DATA (A0)
             </text>
 
             {/* Title & Live Value */}
-            <text x="642" y="336" fontSize="13" fontWeight="800" fill="#1e293b">
+            <text x="652" y="336" fontSize="13" fontWeight="800" fill="#1e293b">
               온도 센서 모듈
             </text>
             <text
-              x="642"
+              x="652"
               y="362"
               fontSize="18"
               fontFamily="monospace"
@@ -731,15 +839,15 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             >
               {temperature.toFixed(1)}°C
             </text>
-            <text x="642" y="382" fontSize="11" fontFamily="monospace" fontWeight="700" fill="#475569">
+            <text x="652" y="382" fontSize="11" fontFamily="monospace" fontWeight="700" fill="#475569">
               ADC: {adcValue} / 1023
             </text>
-            <text x="642" y="400" fontSize="10.5" fontWeight="700" fill="#059669">
+            <text x="652" y="400" fontSize="10.5" fontWeight="700" fill="#059669">
               ← A0 핀으로 데이터 전송 중
             </text>
 
             {/* Sensor Blue Housing Icon */}
-            <g transform="translate(762, 344)">
+            <g transform="translate(777, 344)">
               <rect
                 x="0"
                 y="0"
@@ -750,7 +858,6 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
                 stroke="#0369a1"
                 strokeWidth="2"
               />
-              {/* Sensor Grille */}
               {[0, 1, 2].map((row) =>
                 [0, 1, 2].map((col) => (
                   <rect
