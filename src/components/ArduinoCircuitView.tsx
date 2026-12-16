@@ -50,8 +50,8 @@ const POWER_PINS = [
   { label: 'RST', x: 153 },
   { label: '3.3V', x: 170 },
   { label: '5V', x: 187, active: '5v' },
-  { label: 'GND', x: 204, active: 'gnd-bot' },
-  { label: 'GND', x: 221 },
+  { label: 'GND', x: 204, active: 'gnd-bot-1' },
+  { label: 'GND', x: 221, active: 'gnd-bot-2' },
   { label: 'Vin', x: 238 },
 ];
 
@@ -187,37 +187,27 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             </filter>
           </defs>
 
-          {/* ==================== JUMPER WIRES (TOP HEADER -> LED & FAN) ==================== */}
-          {/* Top GND (x=143, y=94) -> LED (-) (x=568, y=108) & Fan (-) (x=568, y=245) */}
+          {/* ==================== JUMPER WIRES (TOP HEADER -> LED & FAN/RELAY) ==================== */}
+          {/* Top GND (x=143, y=94) -> LED (-) (x=568, y=108) */}
           <path
             d="M 143 94 C 143 18, 465 20, 505 108 L 568 108"
             fill="none"
-            stroke="#334155"
+            stroke="#475569"
             strokeWidth="3.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity="0.78"
+            opacity="0.82"
           />
-          <path
-            d="M 505 108 L 505 245 L 568 245"
-            fill="none"
-            stroke="#334155"
-            strokeWidth="3.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity="0.78"
-          />
-          <circle cx="505" cy="108" r="4" fill="#334155" />
 
           {/* D11 (~PWM) (x=194, y=94) -> LED (+) (x=568, y=78) */}
           <path
             d="M 194 94 C 194 40, 440 42, 480 78 L 568 78"
             fill="none"
-            stroke="#f59e0b"
+            stroke="#eab308"
             strokeWidth="4.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity={ledActive ? 0.35 : 0.65}
+            opacity={ledActive ? 0.35 : 0.72}
           />
           {ledActive && (
             <path
@@ -232,7 +222,7 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             />
           )}
 
-          {/* D9 (~PWM) (x=228, y=94) -> Fan (+) (x=568, y=215) */}
+          {/* D9 (~PWM) (x=228, y=94) -> Fan / Relay (+) (x=568, y=215) */}
           <path
             d="M 228 94 C 228 56, 430 62, 462 215 L 568 215"
             fill="none"
@@ -240,7 +230,7 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             strokeWidth="4.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity={fanSpeed > 0 ? 0.35 : 0.65}
+            opacity={fanSpeed > 0 ? 0.35 : 0.72}
           />
           {fanSpeed > 0 && (
             <path
@@ -255,10 +245,21 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             />
           )}
 
-          {/* ==================== JUMPER WIRES (BOTTOM HEADER -> TEMP SENSOR) ==================== */}
+          {/* ==================== JUMPER WIRES (BOTTOM HEADER -> FAN/RELAY GND & TEMP SENSOR) ==================== */}
+          {/* Bottom GND #2 (x=221, y=370) -> Fan / Relay (-) (x=568, y=245) */}
+          <path
+            d="M 221 370 C 221 416, 435 416, 472 245 L 568 245"
+            fill="none"
+            stroke="#1e293b"
+            strokeWidth="3.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.82"
+          />
+
           {/* 5V (x=187, y=370) -> Sensor VCC (x=568, y=348) */}
           <path
-            d="M 187 370 C 187 446, 455 446, 482 348 L 568 348"
+            d="M 187 370 C 187 450, 455 450, 488 348 L 568 348"
             fill="none"
             stroke="#ef4444"
             strokeWidth="4.2"
@@ -267,15 +268,15 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             opacity="0.82"
           />
 
-          {/* Bottom GND (x=204, y=370) -> Sensor GND (x=568, y=376) */}
+          {/* Bottom GND #1 (x=204, y=370) -> Sensor GND (x=568, y=376) */}
           <path
-            d="M 204 370 C 204 432, 465 432, 496 376 L 568 376"
+            d="M 204 370 C 204 434, 468 434, 502 376 L 568 376"
             fill="none"
-            stroke="#334155"
+            stroke="#64748b"
             strokeWidth="3.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity="0.78"
+            opacity="0.82"
           />
 
           {/* A0 (TEMP) (x=288, y=370) <- Sensor DATA (x=568, y=404) [Reverse Flow] */}
@@ -567,7 +568,7 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
                     fill={
                       pin.active === '5v'
                         ? '#ef4444'
-                        : pin.active === 'gnd-bot'
+                        : pin.active === 'gnd-bot-1' || pin.active === 'gnd-bot-2'
                           ? '#64748b'
                           : '#334155'
                     }
@@ -580,7 +581,13 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
                       width="10"
                       height="15"
                       rx="2"
-                      fill={pin.active === '5v' ? '#ef4444' : '#334155'}
+                      fill={
+                        pin.active === '5v'
+                          ? '#ef4444'
+                          : pin.active === 'gnd-bot-1'
+                            ? '#64748b'
+                            : '#1e293b'
+                      }
                       stroke="#ffffff"
                       strokeWidth="1"
                     />
@@ -595,7 +602,7 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
                     fill={
                       pin.active === '5v'
                         ? '#fca5a5'
-                        : pin.active === 'gnd-bot'
+                        : pin.active === 'gnd-bot-1' || pin.active === 'gnd-bot-2'
                           ? '#ffffff'
                           : '#cbd5e1'
                     }
@@ -663,14 +670,14 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
               D9
             </text>
 
-            <rect x="169" y="382" width="34" height="17" rx="4" fill="#ef4444" />
-            <text x="186" y="394" textAnchor="middle" fill="#ffffff">
+            <rect x="166" y="382" width="30" height="17" rx="4" fill="#ef4444" />
+            <text x="181" y="394" textAnchor="middle" fill="#ffffff">
               5V
             </text>
 
-            <rect x="206" y="382" width="38" height="17" rx="4" fill="#334155" />
-            <text x="225" y="394" textAnchor="middle" fill="#ffffff">
-              GND
+            <rect x="198" y="382" width="46" height="17" rx="4" fill="#334155" />
+            <text x="221" y="394" textAnchor="middle" fill="#ffffff">
+              GND×2
             </text>
 
             <rect x="270" y="382" width="36" height="17" rx="4" fill="#10b981" />
