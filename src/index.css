@@ -141,3 +141,13 @@ input[type='range'].kiosk-slider.slider-amber::-webkit-slider-thumb {
   background: rgba(100, 116, 139, 0.5);
   border-radius: 9999px;
 }
+
+@keyframes tourRingDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.tour-ring-pulse {
+  animation: tourRingDash 1.2s linear infinite;
+}

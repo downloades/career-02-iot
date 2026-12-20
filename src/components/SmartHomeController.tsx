@@ -71,7 +71,10 @@ export const SmartHomeController: React.FC<SmartHomeControllerProps> = ({
       </div>
 
       {/* 1. Smart LED Control */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-3.5 shrink-0">
+      <div
+        data-tour="led-control"
+        className="bg-white rounded-xl border border-slate-200 shadow-2xs p-3.5 shrink-0"
+      >
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
             <div
@@ -156,7 +159,10 @@ export const SmartHomeController: React.FC<SmartHomeControllerProps> = ({
       </div>
 
       {/* 2. Smart Cooling Fan */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-3.5 shrink-0">
+      <div
+        data-tour="fan-control"
+        className="bg-white rounded-xl border border-slate-200 shadow-2xs p-3.5 shrink-0"
+      >
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
             <div
@@ -226,6 +232,7 @@ export const SmartHomeController: React.FC<SmartHomeControllerProps> = ({
 
       {/* 3. Auto Temperature Control Mode */}
       <div
+        data-tour="temp-control"
         className={`rounded-xl border shadow-2xs p-3.5 shrink-0 transition-colors ${
           isAutoTriggered
             ? 'bg-red-50/70 border-red-300'
@@ -315,7 +322,10 @@ export const SmartHomeController: React.FC<SmartHomeControllerProps> = ({
       </div>
 
       {/* 4. Real-time Serial Packet Viewer */}
-      <div className="flex-1 min-h-[115px] bg-slate-900 rounded-xl border border-slate-800 shadow-inner flex flex-col overflow-hidden">
+      <div
+        data-tour="serial-viewer"
+        className="flex-1 min-h-[115px] bg-slate-900 rounded-xl border border-slate-800 shadow-inner flex flex-col overflow-hidden"
+      >
         <div className="px-3.5 py-2 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />

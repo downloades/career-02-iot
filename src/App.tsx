@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { HeaderBanner } from './components/HeaderBanner';
 import { SmartHomeController } from './components/SmartHomeController';
 import { ArduinoCircuitView } from './components/ArduinoCircuitView';
+import { ScreenTourOverlay } from './components/ScreenTourOverlay';
 import {
   FAN_SPEED_LEVELS,
   LED_COLOR_OPTIONS,
@@ -57,6 +58,7 @@ export function App() {
 
   const [txBlink, setTxBlink] = useState(false);
   const [rxBlink, setRxBlink] = useState(false);
+  const [tourOpen, setTourOpen] = useState(true);
 
   const logIdRef = useRef(10);
   const prevAutoTriggeredRef = useRef(false);
@@ -222,7 +224,7 @@ export function App() {
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900">
-      <HeaderBanner onReset={handleReset} />
+      <HeaderBanner onReset={handleReset} onOpenTour={() => setTourOpen(true)} />
 
       <main className="flex-1 min-h-0 flex gap-4 p-4">
         <SmartHomeController
@@ -255,6 +257,8 @@ export function App() {
           firmwareLogs={firmwareLogs}
         />
       </main>
+
+      {tourOpen && <ScreenTourOverlay onClose={() => setTourOpen(false)} />}
     </div>
   );
 }

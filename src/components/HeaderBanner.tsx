@@ -1,13 +1,17 @@
 import React from 'react';
-import { Cpu, RotateCcw, Sparkles } from 'lucide-react';
+import { Cpu, HelpCircle, RotateCcw, Sparkles } from 'lucide-react';
 
 interface HeaderBannerProps {
   onReset: () => void;
+  onOpenTour: () => void;
 }
 
-export const HeaderBanner: React.FC<HeaderBannerProps> = ({ onReset }) => {
+export const HeaderBanner: React.FC<HeaderBannerProps> = ({
+  onReset,
+  onOpenTour,
+}) => {
   return (
-    <header className="shrink-0">
+    <header className="shrink-0" data-tour="header-banner">
       {/* Top Header */}
       <div className="h-14 px-5 bg-white border-b border-slate-200 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -29,6 +33,16 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({ onReset }) => {
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             가상 시뮬레이터 모드 (실시간 MCU 에뮬레이션)
           </span>
+
+          {/* Primary Button: Screen Tour */}
+          <button
+            type="button"
+            onClick={onOpenTour}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-amber-950 bg-amber-300 hover:bg-amber-400 border border-amber-400 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            화면 설명
+          </button>
 
           {/* Primary Button: Reset */}
           <button

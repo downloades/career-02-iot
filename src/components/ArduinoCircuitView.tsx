@@ -305,7 +305,7 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
           />
 
           {/* ==================== ARDUINO UNO R3 BOARD (REALISTIC TOP-DOWN) ==================== */}
-          <g filter="url(#pcbShadow)">
+          <g filter="url(#pcbShadow)" data-tour="arduino-board">
             {/* Main Blue PCB */}
             <path
               d="M 42 100 L 394 100 L 408 114 L 408 350 L 394 364 L 42 364 Z"
@@ -686,6 +686,8 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
             </text>
           </g>
 
+          {/* ==================== VIRTUAL HARDWARE MODULES ==================== */}
+          <g data-tour="hardware-modules">
           {/* ==================== COMPONENT 1: RGB SMART LED MODULE ==================== */}
           <g filter="url(#moduleShadow)">
             <rect
@@ -891,11 +893,15 @@ export const ArduinoCircuitView: React.FC<ArduinoCircuitViewProps> = ({
               )}
             </g>
           </g>
+          </g>
         </svg>
       </div>
 
       {/* Bottom Embedded Firmware Log Console */}
-      <div className="h-32 shrink-0 bg-slate-900 rounded-xl border border-slate-800 shadow-inner flex flex-col overflow-hidden">
+      <div
+        data-tour="firmware-console"
+        className="h-32 shrink-0 bg-slate-900 rounded-xl border border-slate-800 shadow-inner flex flex-col overflow-hidden"
+      >
         <div className="px-3.5 py-1.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Terminal className="w-3.5 h-3.5 text-sky-400" />
