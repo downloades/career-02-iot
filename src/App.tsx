@@ -3,6 +3,7 @@ import { HeaderBanner } from './components/HeaderBanner';
 import { SmartHomeController } from './components/SmartHomeController';
 import { ArduinoCircuitView } from './components/ArduinoCircuitView';
 import { ScreenTourOverlay } from './components/ScreenTourOverlay';
+import { StartScreen } from './components/StartScreen';
 import {
   FAN_SPEED_LEVELS,
   LED_COLOR_OPTIONS,
@@ -58,6 +59,7 @@ export function App() {
 
   const [txBlink, setTxBlink] = useState(false);
   const [rxBlink, setRxBlink] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [tourOpen, setTourOpen] = useState(true);
 
   const logIdRef = useRef(10);
@@ -221,6 +223,17 @@ export function App() {
     setSerialPackets(createInitialPackets());
     setFirmwareLogs(createInitialLogs());
   };
+
+  if (!hasStarted) {
+    return (
+      <StartScreen
+        onStart={() => {
+          setHasStarted(true);
+          setTourOpen(true);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900">
