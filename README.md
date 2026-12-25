@@ -2,6 +2,8 @@
 
 > **An interactive web-based Arduino Uno R3 & Smart Home IoT Simulator** designed for career experience booths.  
 > Control virtual smart-home devices on the left dashboard and watch real-time **PWM/Analog electrical signals**, **Arduino Uno pin wiring**, **UART 9600 bps serial packets**, and **Arduino C++ firmware logs** react instantaneously on the right.
+>
+> **Interface Language:** This application (UI, labels, interactive 8-step tour, and booth prompts) is built in **Korean (`한국어`)**, with standard English hardware/protocol terms (`Arduino Uno R3`, `PWM`, `ADC`, `UART 9600 bps`, `Arduino C++`) displayed alongside.
 
 [🇰🇷 한국어 문서 바로가기 (Jump to Korean Documentation)](#-한국어-안내-korean-documentation)
 
@@ -146,6 +148,8 @@ career-02-iot/
 
 > **진로 체험 부스용 인터랙티브 아두이노 우노(Arduino Uno R3) & 스마트홈 IoT 웹 시뮬레이터**입니다.  
 > 왼쪽 웹 스마트홈 제어 대시보드에서 장치를 조작하면, 오른쪽 **아두이노 우노 실시간 배선도**, **PWM/아날로그 전기 신호 흐름**, **UART 9600 bps 시리얼 패킷**, **Arduino C++ 펌웨어 실행 로그**가 즉시 반응하여 소프트웨어와 하드웨어의 연결 원리를 한눈에 이해할 수 있습니다.
+>
+> **시스템 제공 언어:** 이 시스템의 모든 화면 UI, 버튼, 8단계 화살표 화면 설명, 체험 안내 문구는 **한국어**로 제작되었으며, 주요 하드웨어/프로토콜 용어(`Arduino Uno R3`, `PWM`, `ADC`, `UART 9600 bps`, `Arduino C++`)가 함께 표기됩니다.
 
 ---
 
